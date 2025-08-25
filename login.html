@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Portal Trường Phổ thông Năng khiếu</title>
+    <meta name="description" content="Trang đăng nhập">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        .backdrop-blur-sm {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body>
+    <div class="flex justify-center items-center min-h-screen bg-cover bg-center bg-no-repeat"
+         style="background-image: url('./assets/images/bg_login.jpg')">
+        
+        <div class="bg-white/90 backdrop-blur-sm p-4 sm:p-6 md:p-8 rounded-lg shadow-md text-center max-w-sm sm:max-w-md w-full mx-4">
+            <!-- Logo -->
+            <img src="./assets/images/logo.png" 
+                 alt="School Logo" 
+                 class="mx-auto mb-4 sm:mb-6 max-w-[280px] sm:max-w-[330px]" />
+            
+            <!-- Title -->
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">
+                Đăng nhập
+            </h1>
+            
+            <!-- Description -->
+            <p class="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">
+                Hệ thống Portal Trường Phổ thông Năng khiếu
+            </p>
+            
+            <!-- Error Display -->
+            <div id="errorContainer" class="hidden mb-4">
+                <div id="generalError" class="hidden text-red-500"></div>
+                <div id="userNotFoundError" class="hidden space-y-1">
+                    <div class="text-red-500">Không tìm thấy người dùng</div>
+                    <div id="userName" class="text-black"></div>
+                    <div id="userEmail" class="text-black"></div>
+                </div>
+            </div>
+            
+            <!-- Google Sign-In Button (exactly like React GoogleLogin component) -->
+            <div class="flex justify-center mb-2">
+                <div id="googleLoginButton"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Sign-In JavaScript API -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <script>
+        // Google Client ID (thay bằng ID thực tế)
+        const clientID = 'your-google-client-id.apps.googleusercontent.com';
+        
+        // Error handling functions (giống React component)
+        function showError(message, userInfo = null) {
+            const errorContainer = document.getElementById('errorContainer');
+            const generalError = document.getElementById('generalError');
+            const userNotFoundError = document.getElementById('userNotFoundError');
+            const userName = document.getElementById('userName');
+            const userEmail = document.getElementById('userEmail');
+
+            // Reset
+            generalError.classList.add('hidden');
+            userNotFoundError.classList.add('hidden');
+
+            if (userInfo) {
+                userName.textContent = `Tên người dùng: ${userInfo.name}`;
+                userEmail.textContent = `Email: ${userInfo.email}`;
+                userNotFoundError.classList.remove('hidden');
+            } else {
+                generalError.textContent = message;
+                generalError.classList.remove('hidden');
+            }
+
+            errorContainer.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorContainer').classList.add('hidden');
+        }
+
+        // Google Sign-In callback (giống onLoginSuccess trong React)
+        function onLoginSuccess(credentialResponse) {
+            console.log('Login success:', credentialResponse);
+            // Ở đây sẽ gọi API backend để xác thực
+            // authService.login(credentialResponse.credential)
+            
+            // Demo lỗi user not found
+            setTimeout(() => {
+                showError('Không tìm thấy người dùng', {
+                    name: 'Demo User',
+                    email: 'demo@example.com'
+                });
+            }, 1000);
+        }
+
+        function onLoginError() {
+            showError('Đăng nhập thất bại. Vui lòng thử lại.');
+        }
+
+        // Initialize Google Sign-In (giống React GoogleOAuthProvider)
+        window.onload = function() {
+            google.accounts.id.initialize({
+                client_id: clientID,
+                callback: onLoginSuccess
+            });
+            
+            google.accounts.id.renderButton(
+                document.getElementById('googleLoginButton'),
+                {
+                    locale: 'vi',
+                    theme: 'filled_blue',
+                    text: 'signin_with',
+                    shape: 'rectangular',
+                    type: 'standard',
+                    logo_alignment: 'left',
+                    size: 'large',
+                    width: '100%'
+                }
+            );
+            
+            // One Tap
+            google.accounts.id.prompt();
+        };
+
+        // Clear errors when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.bg-white\\/90')) {
+                hideError();
+            }
+        });
+    </script>
+</body>
+</html>
